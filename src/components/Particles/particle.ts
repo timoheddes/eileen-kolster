@@ -3,6 +3,10 @@
 const MAX_EXTRA_SIZE = 1.4; // added to the 0.5px base size
 const OPACITY_SCALE = 0.7;
 const TWINKLE_STRENGTH = 0.12;
+// How much a beat pulse swells the particles (size in px, opacity 0-1).
+// Nearer particles swell more, which keeps the depth of the field.
+const PULSE_SIZE = 1.1;
+const PULSE_OPACITY = 0.22;
 
 // A few of the nearer particles are drawn as small note glyphs instead of
 // dots. Only "near" particles (bigger, brighter) qualify, so the notes read
@@ -314,10 +318,16 @@ export class Particle {
       punch: number;
     },
     densityFactor: number,
+    pulse = 0,
   ) {
+    // Nearness 0-1, from the particle's size
+    const near = (this.size - 0.5) / MAX_EXTRA_SIZE;
+
     // --- SIZE ---
-    // The "body" of the sound (mids) subtly increases the particle's size
-    const finalSize = this.size + audio.mids * 2.0;
+    // The "body" of the sound (mids) subtly increases the particle's size,
+    // and each beat swells it briefly
+    const finalSize =
+      this.size + audio.mids * 2.0 + pulse * PULSE_SIZE * (0.3 + near);
 
     // --- OPACITY ---
     const twinkle =
@@ -325,7 +335,11 @@ export class Particle {
       TWINKLE_STRENGTH;
     // The "sparkle" of the sound (presence) affects the glow
     const finalOpacity =
-      this.currentOpacity + twinkle + audio.presence * this.size * 0.5;
+      this.currentOpacity +
+      twinkle +
+      audio.presence * this.size * 0.5 +
+      // Only particles that have faded in join the pulse
+      pulse * PULSE_OPACITY * (this.currentOpacity / this.targetOpacity);
 
     // --- VIBRATION ---
     // The particle vibrates when it's near the center of the canvas

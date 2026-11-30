@@ -116,6 +116,24 @@ export class AdaptiveMusic {
   get barDuration() {
     return this.beatDuration * this.config.timing.beatsPerBar;
   }
+  /**
+   * Where the music is in beats, counted from the start of the playing loop
+   * (2.25 = a quarter of the way through beat 3). Corrected for output
+   * latency so visuals land on what is heard. Null when there is no beat:
+   * before start, after stop, and in the gap of a state change.
+   */
+  beatPosition(): number | null {
+    if (!this.started || this.stopped) return null;
+    const heard =
+      this.ctx.currentTime -
+      (this.ctx.outputLatency || this.ctx.baseLatency || 0);
+    const elapsed = heard - this.stateStart[this.mode];
+    return elapsed < 0 ? null : elapsed / this.beatDuration;
+  }
+  get beatsPerBar() {
+    return this.config.timing.beatsPerBar;
+  }
+
   /** True while a state change is still playing out. */
   get switching() {
     return this.ctx.currentTime < this.busyUntil;
