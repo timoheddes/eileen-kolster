@@ -3,6 +3,27 @@ import './Particles.css';
 import useAudioState from '../../store/audioState';
 import { Particle } from './particle';
 
+// Pitch by height: the screen is split into horizontal bands, low notes at
+// the bottom and high notes at the top, on a log scale like a piano keyboard.
+// While music plays, particles light up in the bands that are louder than
+// usual for that band, so they follow the melody and accents rather than
+// simply mirroring the (always bass-heavy) spectrum.
+const PITCH_BANDS = 24;
+const PITCH_LOW_BIN = 1; // ~170 Hz with the analyser's 256-point FFT
+const PITCH_HIGH_BIN = 90; // ~16 kHz
+const PITCH_SMOOTHING = 0.8; // per frame; higher = calmer
+const PITCH_AVERAGE_RATE = 0.01; // how fast each band's "usual" level adapts
+const PITCH_THRESHOLD = 0.95; // a band lights up above this × its usual level
+const PITCH_RANGE = 0.35; // ...and is fully lit this much above the threshold
+const PITCH_FLOOR = 0.05; // ignore near-silent bands
+
+// First FFT bin of each band (plus the end of the last one)
+const bandEdges = Array.from({ length: PITCH_BANDS + 1 }, (_, i) =>
+  Math.round(
+    PITCH_LOW_BIN * Math.pow(PITCH_HIGH_BIN / PITCH_LOW_BIN, i / PITCH_BANDS),
+  ),
+);
+
 export const Particles = ({ numParticles = 300, gravityWell = false }) => {
   const canvasRef = useRef(null);
   const { analyser } = useAudioState();
@@ -194,6 +215,10 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
       ) as Uint8Array<ArrayBuffer>;
     }
 
+    // Smoothed glow of each pitch band (0-1), and each band's usual level
+    const bandLevels = new Float32Array(PITCH_BANDS);
+    const bandAverages = new Float32Array(PITCH_BANDS);
+
     // Animation loop
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -232,6 +257,28 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
 
         // ~6000-20000 Hz
         presence = dataArray.slice(60, 128).reduce((a, b) => a + b) / 68 / 255;
+
+        for (let band = 0; band < PITCH_BANDS; band++) {
+          const from = bandEdges[band];
+          const to = Math.max(bandEdges[band + 1], from + 1);
+          let sum = 0;
+          for (let bin = from; bin < to; bin++) sum += dataArray[bin];
+          const level = sum / (to - from) / 255;
+          bandAverages[band] +=
+            (level - bandAverages[band]) * PITCH_AVERAGE_RATE;
+          const ratio =
+            level < PITCH_FLOOR
+              ? 0
+              : level / Math.max(bandAverages[band], PITCH_FLOOR);
+          const glow = Math.min(
+            1,
+            Math.max(0, (ratio - PITCH_THRESHOLD) / PITCH_RANGE),
+          );
+          bandLevels[band] =
+            bandLevels[band] * PITCH_SMOOTHING + glow * (1 - PITCH_SMOOTHING);
+        }
+      } else {
+        bandLevels.fill(0);
       }
 
       const audioData = {
@@ -312,6 +359,12 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
             punch: audioData.punch,
           },
           densityFactor,
+          bandLevels[
+            Math.min(
+              PITCH_BANDS - 1,
+              Math.max(0, Math.floor((1 - p.y / canvas.height) * PITCH_BANDS)),
+            )
+          ],
         );
       });
 

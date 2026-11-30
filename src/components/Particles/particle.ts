@@ -3,6 +3,9 @@
 const MAX_EXTRA_SIZE = 1.4; // added to the 0.5px base size
 const OPACITY_SCALE = 0.7;
 const TWINKLE_STRENGTH = 0.12;
+// How much a particle lights up when its pitch band sounds
+const PITCH_SIZE = 1.2; // px
+const PITCH_OPACITY = 0.35;
 
 // A few of the nearer particles are drawn as small note glyphs instead of
 // dots. Only "near" particles (bigger, brighter) qualify, so the notes read
@@ -314,10 +317,16 @@ export class Particle {
       punch: number;
     },
     densityFactor: number,
+    pitchGlow = 0,
   ) {
+    // Only particles that have faded in join the pitch glow
+    const shown = this.currentOpacity / this.targetOpacity;
+
     // --- SIZE ---
-    // The "body" of the sound (mids) subtly increases the particle's size
-    const finalSize = this.size + audio.mids * 2.0;
+    // The "body" of the sound (mids) subtly increases the particle's size,
+    // and particles grow a little when their pitch band sounds
+    const finalSize =
+      this.size + audio.mids * 2.0 + pitchGlow * PITCH_SIZE * shown;
 
     // --- OPACITY ---
     const twinkle =
@@ -325,7 +334,10 @@ export class Particle {
       TWINKLE_STRENGTH;
     // The "sparkle" of the sound (presence) affects the glow
     const finalOpacity =
-      this.currentOpacity + twinkle + audio.presence * this.size * 0.5;
+      this.currentOpacity +
+      twinkle +
+      audio.presence * this.size * 0.5 +
+      pitchGlow * PITCH_OPACITY * shown;
 
     // --- VIBRATION ---
     // The particle vibrates when it's near the center of the canvas
