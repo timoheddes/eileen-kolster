@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react';
 import './Particles.css';
 import useAudioState from '../../store/audioState';
 import { Particle } from './particle';
+import { drawStaff, staffTarget } from './staff';
 
 export const Particles = ({ numParticles = 300, gravityWell = false }) => {
   const canvasRef = useRef(null);
@@ -288,6 +289,9 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
         }
       }
 
+      const now = Date.now();
+      drawStaff(ctx, canvas.width, canvas.height, now, mids);
+
       particlesRef.current.forEach((p) => {
         p.update(
           {
@@ -301,6 +305,9 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
           mouseRef.current,
           supernova,
         );
+        // Settle particles near the staff onto its lines and spaces
+        const target = staffTarget(p.x, p.y, canvas.height, now);
+        if (target) p.y += (target.y - p.y) * target.pull;
         p.draw(
           ctx,
           {
