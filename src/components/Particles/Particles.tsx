@@ -154,6 +154,29 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
       createParticleRef.current(i);
     }
 
+    // Keep the canvas the size of the window. Particles keep their relative
+    // place, so the field stretches with the window instead of bunching up
+    // in one corner. Throttled to one resize per frame.
+    let resizeFrame = 0;
+    const handleResize = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        if (width === canvas.width && height === canvas.height) return;
+        const scaleX = width / canvas.width;
+        const scaleY = height / canvas.height;
+        canvas.width = width;
+        canvas.height = height;
+        for (const p of particlesRef.current) {
+          p.x *= scaleX;
+          p.y *= scaleY;
+          p.canvasWidth = width;
+          p.canvasHeight = height;
+        }
+      });
+    };
+
     const handleMouseMove = (e: MouseEvent) => {
       mouseRef.current.x = e.clientX;
       mouseRef.current.y = e.clientY;
@@ -172,11 +195,14 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
       mouseRef.current.isDown = false;
     };
 
+    window.addEventListener('resize', handleResize);
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
 
     return () => {
+      cancelAnimationFrame(resizeFrame);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
