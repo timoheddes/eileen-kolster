@@ -18,6 +18,13 @@ export const staffCentre = (x: number, height: number, time: number) =>
   Math.sin((x / WAVE_LENGTH) * Math.PI * 2 + time * WAVE_SPEED) *
     WAVE_AMPLITUDE;
 
+/**
+ * A random height inside the staff band at x, on a line or space or just
+ * between them, for particles that should start out on the staff.
+ */
+export const startOnStaff = (x: number, height: number, time: number) =>
+  staffCentre(x, height, time) + (Math.random() * 2 - 1) * SPACING * 2.5;
+
 /** Draws the staff lines, fading out towards both edges. */
 export const drawStaff = (
   ctx: CanvasRenderingContext2D,
