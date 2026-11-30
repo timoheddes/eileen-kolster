@@ -32,7 +32,7 @@
 
 .video-lightbox-close:focus-visible {
   outline: 2px solid var(--color-white);
-  border-radius: 50%;
+  outline-offset: -2px;
 }
 
 .video-lightbox-stage > video:focus-visible {
@@ -162,7 +162,7 @@ html:not(.custom-cursor-active) .video-lightbox-nav {
 }
 
 .video-lightbox-nav:focus-visible {
-  outline: 2px solid var(--color-hot-pink);
+  outline: 2px solid var(--color-white);
 }
 
 /* Touch screens swipe instead; an invisible tap target would only get in
@@ -227,7 +227,14 @@ body.native-cursor .video-lightbox-content * {
   border: none;
   color: rgba(255, 255, 255, 0.7);
   cursor: none;
-  padding: 0.5rem;
+  /* A square box, so the focus ring is a neat circle around the cross. */
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 0;
   z-index: 10001;
   transition: color 0.2s ease;
 }
