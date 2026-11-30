@@ -1,8 +1,13 @@
+import { startOnStaff } from './staff';
+
 // Tuning for how present the stars are. Kept low so they sit behind the
 // content instead of speckling the text.
 const MAX_EXTRA_SIZE = 1.4; // added to the 0.5px base size
 const OPACITY_SCALE = 0.7;
 const TWINKLE_STRENGTH = 0.12;
+// Share of particles that start inside the staff band, so the staff has notes
+// on it soon after the page loads instead of waiting for them to drift there.
+const STAFF_START_SHARE = 0.3;
 // How much a beat pulse swells the particles (size in px, opacity 0-1).
 // Nearer particles swell more, which keeps the depth of the field.
 const PULSE_SIZE = 1.1;
@@ -94,7 +99,10 @@ export class Particle {
 
     // Position
     this.x = Math.random() * canvasWidth;
-    this.y = Math.random() * canvasHeight;
+    this.y =
+      Math.random() < STAFF_START_SHARE
+        ? startOnStaff(this.x, canvasHeight, Date.now())
+        : Math.random() * canvasHeight;
 
     // Twinkle offset
     this.twinkleOffset = Math.random() * Math.PI * 2;
