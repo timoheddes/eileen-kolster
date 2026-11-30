@@ -148,69 +148,6 @@ export const projects: Project[] = [
     order: 2,
     published: true,
   },
-
-  // ---------------------------------------------------------------------
-  // WORK IN PROGRESS: hidden (published: false) until the content and rights
-  // are ready. Previously published for preview on the feat/reimagined branch
-  // only, with TODO placeholders. Fill in every TODO (title/summary live in
-  // seo.json, and drop `draft` there) before publishing. The documentary
-  // rescore also needs its footage rights confirmed before it goes live.
-  // ---------------------------------------------------------------------
-  {
-    slug: 'documentary-rescore',
-    ...projectSeo['documentary-rescore'],
-    kind: 'Documentary',
-    context: 'Independent rescore',
-    status: 'In progress',
-    byline: 'Original documentary by TODO',
-    role: ['Composer'],
-    intro: [
-      'TODO: two or three sentences on the documentary and why it was chosen to rescore.',
-    ],
-    // TODO: add scenes (goal, approach, video) once the rescore is ready.
-    // Publishing needs confirmation that the rescored footage can be shown.
-    scenes: [],
-    order: 3,
-    published: false,
-  },
-  {
-    slug: 'indie-game',
-    ...projectSeo['indie-game'],
-    kind: 'Game',
-    context: 'Independent rescore',
-    status: 'TODO',
-    byline: 'TODO: developer and game',
-    role: ['Composer'],
-    intro: [
-      'TODO: a short description of the game, the brief, and how the music reacts to play.',
-    ],
-    approach: [
-      'TODO: the adaptive approach: a base layer for each state with a vertical layer that adds intensity, and a transition between exploration and combat.',
-    ],
-    scenes: [
-      {
-        title: 'Exploration',
-        goal: 'TODO: what the exploration music should make the player feel.',
-        approach: [
-          'TODO: the base layer, and the vertical layer that fades in as the player discovers more.',
-        ],
-      },
-      {
-        title: 'Transition',
-        goal: 'TODO: how the music moves from exploration into combat.',
-        approach: ['TODO: how the transition is built and when it triggers.'],
-      },
-      {
-        title: 'Combat',
-        goal: 'TODO: what the combat music should make the player feel.',
-        approach: [
-          'TODO: the base layer, and the vertical layer that raises intensity.',
-        ],
-      },
-    ],
-    order: 4,
-    published: false,
-  },
 ];
 
 export const publishedProjects = projects
@@ -219,7 +156,7 @@ export const publishedProjects = projects
 
 /**
  * Finds a project by slug. Drafts (`published: false`) are included so they
- * can be previewed by direct URL (e.g. /work/indie-game), but they are not in
+ * can be previewed by direct URL (/work/<slug>), but they are not in
  * the menu, the overview or the sitemap, and their page is marked noindex.
  */
 export const getProject = (slug: string) =>

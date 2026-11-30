@@ -54,13 +54,12 @@ generated output.
 
 ## Draft projects
 
-- A project with `published: false` in `projects.tsx`, and `draft: true` in
-  `seo.json`, is a draft. It's left out of the menu, the work overview, the
-  sitemap and `llms.txt`. Its page is `noindex` but still opens by direct URL
-  (`/work/<slug>`), so Eileen can review it.
-- **Before main:** publish each draft (fill in every TODO, drop `draft`, set
-  `published: true`, and confirm the footage rights for the documentary
-  rescore), or remove it.
+- A project can be drafted with `published: false` in `projects.tsx` and
+  `"draft": true` in `seo.json`. A draft is left out of the menu, the work
+  overview, the sitemap and `llms.txt`. Its page is `noindex` but still opens
+  by direct URL (`/work/<slug>`), so it can be reviewed on a preview.
+- Never ship a draft to `main`: publish it (no TODOs left, drop `draft`, set
+  `published: true`) or remove it first.
 
 ## Copy
 
@@ -119,11 +118,10 @@ and `cwebp` for images:
 2. `npm run lint` and `npm run format:check`
 3. `npm run build`. It must finish with
    `prerender-meta: wrote N pages, 404.html, sitemap.xml, llms.txt`.
-4. Grep for leftover placeholders. The drafts are expected to match until
-   they're published or removed:
+4. Grep for leftover placeholders:
    `grep -rnI "TODO\|placeholder\|lorem" src public scripts`
 5. Look at `dist/sitemap.xml`, `dist/llms.txt` and one page's JSON-LD.
 6. Ask a person to check the Vercel preview: the changed pages, the header at
-   769 to 1000px, and a draft URL.
-7. Before `main` only: decide on the drafts (see above), and remove the
-   unused `src/data/tracks.ts` unless it's wanted.
+   769 to 1000px, and any draft URL.
+7. Before `main` only: no drafts left (see above), and remove the unused
+   `src/data/tracks.ts` unless it's wanted.
