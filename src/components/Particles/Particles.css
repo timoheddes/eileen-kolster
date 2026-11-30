@@ -4,6 +4,9 @@
   top: 0;
   right: 0;
   bottom: 0;
+  /* A canvas doesn't stretch to its insets like a div, so size it explicitly */
+  width: 100%;
+  height: 100%;
   z-index: -1;
   pointer-events: none;
 

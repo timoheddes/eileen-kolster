@@ -2,10 +2,21 @@ import { useRef, useEffect } from 'react';
 import './Particles.css';
 import useAudioState from '../../store/audioState';
 import { Particle } from './particle';
+import { drawStaff, staffTarget } from './staff';
+
+// Beat pulse: how fast a pulse fades after the beat (higher = snappier), and
+// how much weaker off-beats are than the first beat of the bar.
+const PULSE_DECAY = 5; // per beat, on a known tempo
+const PULSE_DECAY_MS = 180; // on detected bass hits
+const OFFBEAT_STRENGTH = 0.55;
+// Bass-hit detection for tracks without a known tempo
+const ONSET_RATIO = 1.2; // bass must jump this far above its running average
+const ONSET_FLOOR = 0.22;
+const ONSET_GAP_MS = 280; // ignore hits closer together than this
 
 export const Particles = ({ numParticles = 300, gravityWell = false }) => {
   const canvasRef = useRef(null);
-  const { analyser } = useAudioState();
+  const { analyser, beatClock } = useAudioState();
 
   // Use refs for animation state that doesn't trigger re-renders
   const particlesRef = useRef<Particle[]>([]);
@@ -143,6 +154,29 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
       createParticleRef.current(i);
     }
 
+    // Keep the canvas the size of the window. Particles keep their relative
+    // place, so the field stretches with the window instead of bunching up
+    // in one corner. Throttled to one resize per frame.
+    let resizeFrame = 0;
+    const handleResize = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        if (width === canvas.width && height === canvas.height) return;
+        const scaleX = width / canvas.width;
+        const scaleY = height / canvas.height;
+        canvas.width = width;
+        canvas.height = height;
+        for (const p of particlesRef.current) {
+          p.x *= scaleX;
+          p.y *= scaleY;
+          p.canvasWidth = width;
+          p.canvasHeight = height;
+        }
+      });
+    };
+
     const handleMouseMove = (e: MouseEvent) => {
       mouseRef.current.x = e.clientX;
       mouseRef.current.y = e.clientY;
@@ -161,11 +195,14 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
       mouseRef.current.isDown = false;
     };
 
+    window.addEventListener('resize', handleResize);
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
 
     return () => {
+      cancelAnimationFrame(resizeFrame);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
@@ -193,6 +230,10 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
         currentAnalyser.fftSize,
       ) as Uint8Array<ArrayBuffer>;
     }
+
+    // Fallback beat detection state (for tracks without a known tempo)
+    let bassAverage = 0;
+    let lastOnset = 0;
 
     // Animation loop
     const animate = () => {
@@ -232,6 +273,33 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
 
         // ~6000-20000 Hz
         presence = dataArray.slice(60, 128).reduce((a, b) => a + b) / 68 / 255;
+      }
+
+      // --- BEAT PULSE ---
+      // On the adaptive demo we know the tempo, so pulse exactly on the beat,
+      // strongest on the first beat of each bar. For other tracks, pulse on
+      // detected bass hits instead.
+      let pulse = 0;
+      const beat = beatClock?.position() ?? null;
+      if (beat !== null && beatClock) {
+        const phase = beat % 1;
+        const downbeat = Math.floor(beat) % beatClock.beatsPerBar === 0;
+        pulse =
+          Math.exp(-phase * PULSE_DECAY) * (downbeat ? 1 : OFFBEAT_STRENGTH);
+      } else if (currentAnalyser) {
+        const now = performance.now();
+        if (
+          bass > ONSET_FLOOR &&
+          bass > bassAverage * ONSET_RATIO &&
+          now - lastOnset > ONSET_GAP_MS
+        ) {
+          lastOnset = now;
+        }
+        bassAverage = bassAverage * 0.95 + bass * 0.05;
+        if (lastOnset) {
+          pulse =
+            Math.exp(-(now - lastOnset) / PULSE_DECAY_MS) * OFFBEAT_STRENGTH;
+        }
       }
 
       const audioData = {
@@ -288,6 +356,10 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
         }
       }
 
+      const now = Date.now();
+      // The staff brightens with the mids and glows briefly on each beat
+      drawStaff(ctx, canvas.width, canvas.height, now, mids + pulse * 0.6);
+
       particlesRef.current.forEach((p) => {
         p.update(
           {
@@ -301,6 +373,9 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
           mouseRef.current,
           supernova,
         );
+        // Settle particles near the staff onto its lines and spaces
+        const target = staffTarget(p.x, p.y, canvas.height, now);
+        if (target) p.y += (target.y - p.y) * target.pull;
         p.draw(
           ctx,
           {
@@ -312,6 +387,7 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
             punch: audioData.punch,
           },
           densityFactor,
+          pulse,
         );
       });
 
@@ -329,7 +405,7 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
     return () => {
       cancelAnimationFrame(animationFrameIdRef.current);
     };
-  }, [numParticles, analyser]);
+  }, [numParticles, analyser, beatClock]);
 
   return <canvas id="particles" ref={canvasRef} aria-hidden="true" />;
 };
