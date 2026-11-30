@@ -1,2 +1,4 @@
-user-agent: *
-disallow:
+User-agent: *
+Allow: /
+
+Sitemap: https://eileenkolster.com/sitemap.xml
