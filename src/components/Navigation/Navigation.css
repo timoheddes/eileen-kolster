@@ -53,6 +53,8 @@
   position: relative;
   z-index: 1;
   cursor: pointer;
+  /* "My work" and "About me" must never break onto two lines. */
+  white-space: nowrap;
 
   a {
     display: block;
@@ -72,4 +74,17 @@
   border-radius: 18px;
   pointer-events: none;
   z-index: 0;
+}
+
+/* Just above the mobile breakpoint the full-size menu and logo do not fit on
+   one row, so tighten the menu until there is room again. */
+@media (min-width: 769px) and (max-width: 1000px) {
+  .navigation {
+    gap: 0.25em;
+    font-size: 1rem;
+  }
+
+  .nav-item a {
+    padding: 0.5em 0.65em;
+  }
 }
