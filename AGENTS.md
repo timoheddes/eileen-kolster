@@ -7,11 +7,15 @@ before you open a PR.
 
 ## Git flow
 
-- During the redesign, open PRs against `feat/reimagined`, not `main`.
-- Vercel deploys production from `main`. Only one final PR goes from
-  `feat/reimagined` into `main`, once everything is approved.
+- Vercel deploys production from `main`, so nothing lands on `main` until it
+  is finished and approved.
+- Small fixes: branch from `main` and open a PR into `main`.
+- Larger work (a redesign, or several PRs that only make sense together):
+  first create a base branch from `main` (e.g. `feat/<name>`), open every PR
+  against that base, and ship it to `main` in one final PR once it is
+  approved. `feat/reimagined` was the base for the 2026 redesign.
 - Every PR gets a Vercel preview. Previews are behind Vercel login, so an
-  agent can't open them. Ask a person to check the preview.
+  agent can't open them; ask a person to check the preview.
 
 ## Pages, SEO and machine readability
 
