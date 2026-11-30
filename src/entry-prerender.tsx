@@ -15,8 +15,8 @@ import NotFound from './pages/NotFound';
 const nav = [
   ['/', 'Home'],
   ['/work', 'My work'],
-  ['/music', 'Listen'],
-  ['/about', 'About me'],
+  ['/music', 'My music'],
+  ['/about', 'My story'],
   ['/contact', 'Contact'],
 ];
 

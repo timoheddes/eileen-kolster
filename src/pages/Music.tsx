@@ -68,7 +68,7 @@ const Music = () => {
 
         <div className="timeline-column column-70">
           <section id="music">
-            <h2>Listen</h2>
+            <h2>My music</h2>
             <p className="font-size-1-2">
               Scores and sound worlds to hear on their own: suites from films, a
               documentary pitch, and an interactive demo of music that reacts to
