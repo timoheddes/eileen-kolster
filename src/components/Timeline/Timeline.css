@@ -5,7 +5,7 @@
   width: 100%;
   justify-content: left;
   gap: 40px;
-  align-items: baseline;
+  align-items: flex-start;
 
   nav {
     @media (max-width: 768px) {
@@ -13,12 +13,8 @@
     }
   }
 
-  .timeline-item {
+  .timeline-item + .timeline-item {
     margin-top: 3em;
-
-    &:first-child {
-      margin-top: 0;
-    }
   }
 
   .timeline-legend {
@@ -92,4 +88,11 @@
   @media (max-width: 768px) {
     width: 100%;
   }
+}
+
+/* Every page with the side legend starts its content at the same height,
+   just below where the fixed legend begins, so the first heading lines up
+   with the first legend entry on /about, /work, /work/<slug> and /music. */
+.timeline > .column-70 {
+  padding-top: 3em;
 }
