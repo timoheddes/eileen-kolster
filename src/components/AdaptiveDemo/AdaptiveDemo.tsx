@@ -21,7 +21,7 @@ const MODE_LABEL: Record<Mode, string> = {
 /** Stop feeding the particles from this engine, unless something else took over. */
 const releaseAnalyser = (engine: AdaptiveMusic | null) => {
   if (engine && useAudioState.getState().analyser === engine.analyser) {
-    useAudioState.setState({ analyser: null });
+    useAudioState.setState({ analyser: null, beatClock: null });
   }
 };
 
@@ -93,7 +93,13 @@ export const AdaptiveDemo = () => {
       await engine.start();
       engineRef.current = engine;
       // Let the background particles dance to the demo too.
-      useAudioState.setState({ analyser: engine.analyser });
+      useAudioState.setState({
+        analyser: engine.analyser,
+        beatClock: {
+          position: () => engine.beatPosition(),
+          beatsPerBar: engine.beatsPerBar,
+        },
+      });
       setStatus('ready');
       setMessage('Exploration is playing.');
     } catch (error) {

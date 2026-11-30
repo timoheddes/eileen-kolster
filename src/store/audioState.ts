@@ -8,6 +8,12 @@ export type AudioState = {
   isPlaying: boolean;
   audioContext: AudioContext | null;
   analyser: AnalyserNode | null;
+  /**
+   * Beat clock of whatever is playing, when it has a known tempo (the
+   * adaptive demo does). Lets visuals pulse exactly on the beat; without it
+   * the particles fall back to detecting bass hits.
+   */
+  beatClock: { position: () => number | null; beatsPerBar: number } | null;
   tracks: Track[];
   setTracks: (tracks: Track[]) => void;
   initAudio: (mediaElement: HTMLAudioElement, file: string) => void;
@@ -32,6 +38,7 @@ const useAudioState = create<AudioState>((set) => ({
   isPlaying: false,
   audioContext: null,
   analyser: null,
+  beatClock: null,
   tracks: [],
 
   setTracks: (tracks: Track[]) => set(() => ({ tracks })),
@@ -54,10 +61,10 @@ const useAudioState = create<AudioState>((set) => ({
           file: file,
         });
 
-        return { audioContext: audioCtx, analyser };
+        return { audioContext: audioCtx, analyser, beatClock: null };
       } else {
         const { audioCtx, analyser } = mediaElements.get(file)!;
-        return { audioContext: audioCtx, analyser };
+        return { audioContext: audioCtx, analyser, beatClock: null };
       }
     }),
 
