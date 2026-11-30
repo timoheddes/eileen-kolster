@@ -35,7 +35,7 @@
   border-radius: 50%;
 }
 
-.video-lightbox-content > video:focus-visible {
+.video-lightbox-stage > video:focus-visible {
   outline: 2px solid var(--color-white);
   outline-offset: 4px;
 }
@@ -113,7 +113,14 @@
   will-change: transform, opacity;
 }
 
-.video-lightbox-content > video {
+.video-lightbox-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  max-width: 90vw;
+}
+
+.video-lightbox-stage > video {
   max-width: 90vw;
   max-height: 70vh;
   width: 100%;
@@ -121,6 +128,66 @@
   border-radius: 6px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   outline: none;
+}
+
+/* Previous / next: a tall strip on each side, straddling the video's edge
+   and stopping above the native control bar so it never covers it. */
+.video-lightbox-nav {
+  position: absolute;
+  top: 0;
+  bottom: 56px;
+  width: clamp(56px, 15%, 240px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.video-lightbox-nav svg {
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+}
+
+.video-lightbox-nav--prev {
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.video-lightbox-nav--next {
+  right: 0;
+  transform: translateX(50%);
+}
+
+.video-lightbox-nav:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.video-lightbox-nav:focus-visible {
+  outline: 2px solid var(--color-hot-pink);
+}
+
+/* No room beside the video on phones: keep the strips inside it. */
+@media (max-width: 768px) {
+  .video-lightbox-nav--prev,
+  .video-lightbox-nav--next {
+    transform: none;
+  }
+}
+
+.video-lightbox-count {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 .video-lightbox-caption {
@@ -157,6 +224,10 @@
 body.native-cursor .video-lightbox-content,
 body.native-cursor .video-lightbox-content * {
   cursor: auto;
+}
+
+body.native-cursor .video-lightbox-content .video-lightbox-nav {
+  cursor: pointer;
 }
 
 /* ── Close button ── */

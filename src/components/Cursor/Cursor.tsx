@@ -64,7 +64,7 @@ export const Cursor = () => {
       );
 
       const lightboxVideo = target.closest<HTMLVideoElement>(
-        '.video-lightbox-content > video',
+        '.video-lightbox-stage > video',
       );
       hoveredVideoRef.current = lightboxVideo;
       inLightboxContentRef.current = !!videoLightboxContent;
