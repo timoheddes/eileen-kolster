@@ -331,7 +331,8 @@ export const Particles = ({ numParticles = 300, gravityWell = false }) => {
       }
 
       const now = Date.now();
-      drawStaff(ctx, canvas.width, canvas.height, now, mids);
+      // The staff brightens with the mids and glows briefly on each beat
+      drawStaff(ctx, canvas.width, canvas.height, now, mids + pulse * 0.6);
 
       particlesRef.current.forEach((p) => {
         p.update(
