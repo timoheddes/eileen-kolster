@@ -130,29 +130,25 @@
   outline: none;
 }
 
-/* Previous / next: a tall strip on each side, straddling the video's edge
-   and stopping above the native control bar so it never covers it. */
+/* Previous / next: an invisible strip on each side, straddling the video's
+   edge and stopping above the native control bar so it never covers it.
+   Hovering one turns the custom cursor into a chevron (Cursor.tsx). */
 .video-lightbox-nav {
   position: absolute;
   top: 0;
   bottom: 56px;
   width: clamp(56px, 15%, 240px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 0;
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.75);
-  cursor: pointer;
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
+  cursor: none;
 }
 
-.video-lightbox-nav svg {
-  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+/* Without the custom cursor (e.g. a mouse that has not moved yet), show a
+   regular pointer so the strip is still discoverable. */
+html:not(.custom-cursor-active) .video-lightbox-nav {
+  cursor: pointer;
 }
 
 .video-lightbox-nav--prev {
@@ -165,20 +161,15 @@
   transform: translateX(50%);
 }
 
-.video-lightbox-nav:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.06);
-}
-
 .video-lightbox-nav:focus-visible {
   outline: 2px solid var(--color-hot-pink);
 }
 
-/* No room beside the video on phones: keep the strips inside it. */
-@media (max-width: 768px) {
-  .video-lightbox-nav--prev,
-  .video-lightbox-nav--next {
-    transform: none;
+/* Touch screens swipe instead; an invisible tap target would only get in
+   the way of the video's own controls. */
+@media (hover: none) {
+  .video-lightbox-nav {
+    display: none;
   }
 }
 
@@ -224,10 +215,6 @@
 body.native-cursor .video-lightbox-content,
 body.native-cursor .video-lightbox-content * {
   cursor: auto;
-}
-
-body.native-cursor .video-lightbox-content .video-lightbox-nav {
-  cursor: pointer;
 }
 
 /* ── Close button ── */

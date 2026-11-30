@@ -31,24 +31,6 @@ interface VideoPlayerProps {
   style?: React.CSSProperties;
 }
 
-const Chevron = ({ direction }: { direction: 'previous' | 'next' }) => (
-  <svg
-    width="36"
-    height="36"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polyline
-      points={direction === 'previous' ? '15 6 9 12 15 18' : '9 6 15 12 9 18'}
-    />
-  </svg>
-);
-
 export default function VideoPlayer({
   src,
   playlist,
@@ -164,6 +146,30 @@ export default function VideoPlayer({
     if (focused === document.body) closeButtonRef.current?.focus();
   }, [isOpen, hasPlaylist, current]);
 
+  // Swipe left or right on a touch screen to step through the set. A swipe
+  // that starts on the control bar is left alone, so scrubbing still works.
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const video = lightboxVideoRef.current;
+    const t = e.touches[0];
+    const overControls =
+      video && t.clientY > video.getBoundingClientRect().bottom - 56;
+    touchStartRef.current =
+      hasPlaylist && e.touches.length === 1 && !overControls
+        ? { x: t.clientX, y: t.clientY }
+        : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    step(dx < 0 ? 1 : -1);
+  };
+
   const videoSrc = item?.src ?? src;
   const videoStartAt = item ? item.startAt : startAt;
   const label = item?.title ?? caption ?? 'Video';
@@ -239,7 +245,11 @@ export default function VideoPlayer({
             </button>
 
             <div className="video-lightbox-content">
-              <div className="video-lightbox-stage">
+              <div
+                className="video-lightbox-stage"
+                onTouchStart={onTouchStart}
+                onTouchEnd={onTouchEnd}
+              >
                 <video
                   ref={lightboxVideoRef}
                   aria-label={label}
@@ -261,9 +271,7 @@ export default function VideoPlayer({
                     className="video-lightbox-nav video-lightbox-nav--prev"
                     onClick={() => step(-1)}
                     aria-label={`Previous video: ${playlist[current - 1].title}`}
-                  >
-                    <Chevron direction="previous" />
-                  </button>
+                  ></button>
                 )}
                 {hasNext && (
                   <button
@@ -272,9 +280,7 @@ export default function VideoPlayer({
                     className="video-lightbox-nav video-lightbox-nav--next"
                     onClick={() => step(1)}
                     aria-label={`Next video: ${playlist[current + 1].title}`}
-                  >
-                    <Chevron direction="next" />
-                  </button>
+                  ></button>
                 )}
               </div>
               {item ? (
