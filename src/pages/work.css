@@ -45,3 +45,12 @@
 .project-scene {
   margin-top: var(--space-md);
 }
+
+.project-draft-note {
+  width: fit-content;
+  margin: 0 0 var(--space-sm);
+  padding: 1px 0.7rem;
+  border: 1px dashed var(--color-hot-pink);
+  border-radius: 1rem;
+  font-size: var(--text-sm);
+}

@@ -1,8 +1,6 @@
 import { useParams } from 'wouter';
 import { getProject } from '../data/projects';
 import VideoPlayer from '../components/VideoPlayer/VideoPlayer';
-import Button from '../components/Button/Button';
-import { MessageSquareShareIcon } from '../assets/icons/MessageSquareShare';
 import NotFound from './NotFound';
 
 import './work.css';
@@ -20,9 +18,15 @@ const Project = () => {
     <>
       <title>{`${project.title} | Eileen Kolster`}</title>
       <meta name="description" content={project.summary} />
+      {!project.published && <meta name="robots" content="noindex" />}
       <meta property="og:title" content={`${project.title} | Eileen Kolster`} />
       <meta property="og:description" content={project.summary} />
       <article id="project">
+        {!project.published && (
+          <p className="project-draft-note" role="note">
+            Draft: only visible through this link, not listed on the site.
+          </p>
+        )}
         <h2>{project.title}</h2>
         <small>{project.byline}</small>
         <dl className="project-facts">
@@ -91,11 +95,6 @@ const Project = () => {
             </figcaption>
           </figure>
         )}
-        <div className="font-size-1-5 flex gap-1 mt-1">
-          <Button href="/contact" icon={<MessageSquareShareIcon size={20} />}>
-            Working on something similar?
-          </Button>
-        </div>
       </article>
     </>
   );

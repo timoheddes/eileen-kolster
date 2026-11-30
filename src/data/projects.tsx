@@ -217,5 +217,10 @@ export const publishedProjects = projects
   .filter((p) => p.published)
   .sort((a, b) => a.order - b.order);
 
+/**
+ * Finds a project by slug. Drafts (`published: false`) are included so they
+ * can be previewed by direct URL (e.g. /work/indie-game), but they are not in
+ * the menu, the overview or the sitemap, and their page is marked noindex.
+ */
 export const getProject = (slug: string) =>
-  publishedProjects.find((p) => p.slug === slug);
+  projects.find((p) => p.slug === slug);
