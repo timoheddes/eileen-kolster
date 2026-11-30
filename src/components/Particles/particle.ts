@@ -4,6 +4,15 @@ const MAX_EXTRA_SIZE = 1.4; // added to the 0.5px base size
 const OPACITY_SCALE = 0.7;
 const TWINKLE_STRENGTH = 0.12;
 
+// A few of the nearer particles are drawn as small note glyphs instead of
+// dots. Only "near" particles (bigger, brighter) qualify, so the notes read
+// as part of the same field rather than as decoration on top of it.
+const GLYPH_CHANCE = 0.22; // of the particles that pass the depth check
+const GLYPH_MIN_DEPTH = 0.55;
+const GLYPH_OPACITY = 0.75; // glyphs cover more pixels than dots, so dim them
+type Glyph = 'crotchet' | 'quaver' | 'beamed';
+const GLYPHS: Glyph[] = ['crotchet', 'quaver', 'quaver', 'beamed'];
+
 export class Particle {
   // Position and size
   x: number;
@@ -51,6 +60,11 @@ export class Particle {
   supportMouseDown?: boolean;
   gravityWell?: boolean;
 
+  // Note glyph drawn instead of a dot (null for regular particles)
+  glyph: Glyph | null;
+  // Phase of the slow sway a glyph rotates through
+  swayOffset: number;
+
   constructor(canvasWidth: number, canvasHeight: number, gravityWell: boolean) {
     this.canvasWidth = canvasWidth;
     this.canvasHeight = canvasHeight;
@@ -67,6 +81,12 @@ export class Particle {
     this.speedX = this.baseSpeedX;
     this.speedY = this.baseSpeedY;
     this.opacity = (depth * 0.5 + 0.1) * OPACITY_SCALE;
+
+    this.glyph =
+      depth > GLYPH_MIN_DEPTH && Math.random() < GLYPH_CHANCE
+        ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+        : null;
+    this.swayOffset = Math.random() * Math.PI * 2;
 
     // Position
     this.x = Math.random() * canvasWidth;
@@ -336,9 +356,86 @@ export class Particle {
     const finalX = this.x + vibrationX;
     const finalY = this.y + vibrationY;
 
+    if (this.glyph) {
+      this.drawGlyph(
+        ctx,
+        finalX,
+        finalY,
+        finalSize,
+        Math.min(finalOpacity * GLYPH_OPACITY, 1.0),
+      );
+      return;
+    }
+
     ctx.beginPath();
     ctx.fillStyle = `rgba(${this.color}, ${Math.min(finalOpacity, 1.0)})`;
     ctx.arc(finalX, finalY, finalSize, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // Draws a small note centred on its notehead, built from paths so it looks
+  // the same everywhere (no font or emoji fallback surprises). `size` is the
+  // dot radius the particle would otherwise have; the notehead scales with it.
+  drawGlyph(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    size: number,
+    opacity: number,
+  ) {
+    const head = 1.6 + size * 0.9; // notehead half-width in px
+    const stem = head * 3.6;
+    const sway = Math.sin(this.swayOffset + Date.now() * 0.0004) * 0.18;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sway);
+    ctx.fillStyle = `rgba(${this.color}, ${opacity})`;
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = Math.max(0.8, head * 0.28);
+    ctx.lineCap = 'round';
+
+    const noteAt = (nx: number, ny: number) => {
+      // Tilted oval notehead
+      ctx.beginPath();
+      ctx.ellipse(nx, ny, head, head * 0.7, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      // Stem up from the right edge of the head
+      ctx.beginPath();
+      ctx.moveTo(nx + head * 0.9, ny - head * 0.25);
+      ctx.lineTo(nx + head * 0.9, ny - stem);
+      ctx.stroke();
+    };
+
+    if (this.glyph === 'beamed') {
+      const gap = head * 3.2;
+      const left = -gap / 2;
+      const right = gap / 2;
+      noteAt(left, head * 0.4);
+      noteAt(right, -head * 0.4);
+      // Beam joining the two stems, slanting with the melody
+      ctx.lineWidth = Math.max(1.1, head * 0.55);
+      ctx.beginPath();
+      ctx.moveTo(left + head * 0.9, head * 0.4 - stem);
+      ctx.lineTo(right + head * 0.9, -head * 0.4 - stem);
+      ctx.stroke();
+    } else {
+      noteAt(0, 0);
+      if (this.glyph === 'quaver') {
+        // Flag curling down from the top of the stem
+        const sx = head * 0.9;
+        ctx.beginPath();
+        ctx.moveTo(sx, -stem);
+        ctx.quadraticCurveTo(
+          sx + head * 1.9,
+          -stem + head * 1.3,
+          sx + head * 1.1,
+          -stem + head * 2.6,
+        );
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
   }
 }
