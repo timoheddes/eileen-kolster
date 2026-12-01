@@ -44,6 +44,12 @@
   font-size: var(--text-sm);
 }
 
+/* Space between the player and the description. On phones the waveform is
+   hidden, so without it the Play button touches the text. */
+.music-track .player {
+  margin-bottom: var(--space-sm);
+}
+
 .music-track-soon {
   font-style: italic;
   opacity: 0.75;
