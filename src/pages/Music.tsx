@@ -89,18 +89,22 @@ const Music = () => {
                 <p className="music-section-blurb">{section.blurb}</p>
                 {section.tracks.map((track) => (
                   <article key={track.id} className="music-track">
-                    <h4>{track.title}</h4>
-                    <ul className="music-track-info">
-                      {track.info.split(' · ').map((part) => (
-                        <li key={part}>{part}</li>
-                      ))}
-                    </ul>
-                    {!track.interactive &&
-                      (track.file ? (
-                        <TrackPlayer track={track} />
-                      ) : (
-                        <p className="music-track-soon">Audio coming soon.</p>
-                      ))}
+                    <div className="music-track-head">
+                      <div className="music-track-title">
+                        <h4>{track.title}</h4>
+                        <ul className="music-track-info">
+                          {track.info.split(' · ').map((part) => (
+                            <li key={part}>{part}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      {!track.interactive &&
+                        (track.file ? (
+                          <TrackPlayer track={track} />
+                        ) : (
+                          <p className="music-track-soon">Audio coming soon.</p>
+                        ))}
+                    </div>
                     <p>{track.description}</p>
                     {track.interactive && <AdaptiveDemo />}
                   </article>

@@ -44,10 +44,38 @@
   font-size: var(--text-sm);
 }
 
-/* Space between the player and the description. On phones the waveform is
-   hidden, so without it the Play button touches the text. */
-.music-track .player {
+/* Title and tags, with the player below them (waveform included). On phones
+   the waveform is hidden, so the Play button moves to the right of the title
+   and tags instead. */
+.music-track-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.music-track-head .player {
   margin-bottom: var(--space-sm);
+}
+
+@media (max-width: 768px) {
+  .music-track-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .music-track-head {
+    margin-bottom: var(--space-sm);
+  }
+
+  .music-track-head .player,
+  .music-track-head .music-track-info {
+    margin-bottom: 0;
+  }
+
+  /* Narrower button, so the tags still fit beside it on a 360px phone. */
+  .music-track-head .audio-wave-toggle {
+    min-width: 5.5rem;
+  }
 }
 
 .music-track-soon {
