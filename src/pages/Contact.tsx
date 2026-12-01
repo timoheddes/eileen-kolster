@@ -26,7 +26,7 @@ const Contact = () => {
         </figure>
         <h2>Let&apos;s make something</h2>
         <p className="font-size-1-2">
-          If you&rsquo;re working on a short film, documentary or indie game
+          If you&apos;re working on a short film, documentary or indie game
           that needs music, I would love to hear about it.
         </p>
         <div className="contact-link">

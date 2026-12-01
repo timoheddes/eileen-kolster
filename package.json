@@ -14,6 +14,7 @@
   "scripts": {
     "preview": "vite preview",
     "dev": "vite",
+    "analyze": "ANALYZE=1 vite build",
     "build": "tsc -b && vite build --base=/ && vite build -c vite.prerender.config.ts && node scripts/prerender-meta.mjs",
     "optimize": "bash convert-images.sh && bash convert-audio.sh && bash convert-video.sh",
     "convert-images": "bash convert-images.sh",

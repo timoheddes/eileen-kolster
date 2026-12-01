@@ -31,3 +31,4 @@ dist-ssr
 # Only the -web.mp4 compressed outputs should be tracked
 src/assets/video/*.mp4
 !src/assets/video/*-web.mp4
+stats.html

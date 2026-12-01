@@ -37,12 +37,10 @@
       z-index: -1;
     }
 
+    /* The first item keeps its margin too: the legend lines up with the
+       content column because of it. */
     li {
       margin-top: 2em;
-
-      &:first-child {
-        margin-top: 0;
-      }
     }
 
     .timeline-nav-btn {

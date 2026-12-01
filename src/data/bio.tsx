@@ -64,7 +64,7 @@ export const bio: TimelineItemType[] = [
         <h2>Early Melodies</h2>
         <p>
           <strong>
-            Born in South London in 1986,{' '}
+            Born in South London,{' '}
             <mark className="highlight">I'm a British/Dutch composer</mark>{' '}
             whose musical journey began at the age of five when I started to
             learn the violin with the Suzuki method.
