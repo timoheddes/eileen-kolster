@@ -32,10 +32,10 @@
 
 .video-lightbox-close:focus-visible {
   outline: 2px solid var(--color-white);
-  border-radius: 50%;
+  outline-offset: -2px;
 }
 
-.video-lightbox-content > video:focus-visible {
+.video-lightbox-stage > video:focus-visible {
   outline: 2px solid var(--color-white);
   outline-offset: 4px;
 }
@@ -113,7 +113,14 @@
   will-change: transform, opacity;
 }
 
-.video-lightbox-content > video {
+.video-lightbox-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  max-width: 90vw;
+}
+
+.video-lightbox-stage > video {
   max-width: 90vw;
   max-height: 70vh;
   width: 100%;
@@ -121,6 +128,57 @@
   border-radius: 6px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   outline: none;
+}
+
+/* Previous / next: an invisible strip on each side, straddling the video's
+   edge and stopping above the native control bar so it never covers it.
+   Hovering one turns the custom cursor into a chevron (Cursor.tsx). */
+.video-lightbox-nav {
+  position: absolute;
+  top: 0;
+  bottom: 56px;
+  width: clamp(56px, 15%, 240px);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: none;
+}
+
+/* Without the custom cursor (e.g. a mouse that has not moved yet), show a
+   regular pointer so the strip is still discoverable. */
+html:not(.custom-cursor-active) .video-lightbox-nav {
+  cursor: pointer;
+}
+
+.video-lightbox-nav--prev {
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.video-lightbox-nav--next {
+  right: 0;
+  transform: translateX(50%);
+}
+
+.video-lightbox-nav:focus-visible {
+  outline: 2px solid var(--color-white);
+}
+
+/* Touch screens swipe instead; an invisible tap target would only get in
+   the way of the video's own controls. */
+@media (hover: none) {
+  .video-lightbox-nav {
+    display: none;
+  }
+}
+
+.video-lightbox-count {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 .video-lightbox-caption {
@@ -169,7 +227,14 @@ body.native-cursor .video-lightbox-content * {
   border: none;
   color: rgba(255, 255, 255, 0.7);
   cursor: none;
-  padding: 0.5rem;
+  /* A square box, so the focus ring is a neat circle around the cross. */
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 0;
   z-index: 10001;
   transition: color 0.2s ease;
 }

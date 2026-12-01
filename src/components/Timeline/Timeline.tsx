@@ -8,7 +8,8 @@ import { scrollToSection, useScrollSpy } from '../../hooks/useScrollSpy';
 
 export interface TimelineItemType {
   title: string;
-  dates: string;
+  /** Shown under the title in the side legend; leave out for an intro. */
+  dates?: string;
   body: React.ReactNode;
   order?: number;
 }
@@ -35,8 +36,12 @@ const Timeline = ({ data }: { data: TimelineItemType[] }) => {
                 onClick={() => scrollToSection(item.title)}
               >
                 <span>{item.title}</span>
-                <br />
-                {item.dates}
+                {item.dates && (
+                  <>
+                    <br />
+                    {item.dates}
+                  </>
+                )}
               </motion.button>
             </li>
           ))}

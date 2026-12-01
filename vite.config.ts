@@ -30,19 +30,22 @@ export default defineConfig({
     legacy({
       targets: ['defaults', 'not IE 11'],
     }),
-    visualizer({
-      filename: 'dist/stats.html',
-      open: true,
-      gzipSize: true,
-      brotliSize: true,
-    }),
+    // Bundle report, only on `npm run analyze`, so it never ships with the site.
+    !!process.env.ANALYZE &&
+      visualizer({
+        filename: 'stats.html',
+        open: true,
+        gzipSize: true,
+        brotliSize: true,
+      }),
   ],
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('react-dom') || id.includes('react')) return 'vendor';
-          if (id.includes('framer-motion') || id.includes('gsap')) return 'animations';
+          if (id.includes('framer-motion') || id.includes('gsap'))
+            return 'animations';
           if (id.includes('wavesurfer')) return 'audio';
         },
       },

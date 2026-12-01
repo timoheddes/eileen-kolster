@@ -6,8 +6,8 @@ import eileen_child1 from '../assets/images/photos/eileen-child1.webp';
 import eileen_child2 from '../assets/images/photos/eileen-child2.webp';
 import eileen_chamber from '../assets/images/photos/eileen-chamber.webp';
 import studio from '../assets/images/photos/studio.webp';
-import studio2 from '../assets/images/photos/studio2.webp';
-import eileen_kenley from '../assets/images/photos/eileen-kenley.webp';
+import eileen_sofa_violin from '../assets/images/photos/eileen-sofa-violin.webp';
+import eileen_violin_scroll from '../assets/images/photos/eileen-violin-scroll.webp';
 import eileen_fish from '../assets/images/photos/eileen-fish.webp';
 import singapore1 from '../assets/images/photos/singapore1.webp';
 import eileen_engineer from '../assets/images/photos/eileen-engineer.webp';
@@ -20,6 +20,43 @@ import { MessageSquareShareIcon } from '../assets/icons/MessageSquareShare';
 
 export const bio: TimelineItemType[] = [
   {
+    title: 'About me',
+    body: (
+      <>
+        <h2>About me</h2>
+        <p className="font-size-1-2">
+          I&apos;m a composer and multi-instrumentalist writing textured,
+          emotionally driven scores that translate the feeling at the heart of a
+          story into sound.
+        </p>
+        <p className="font-size-1-2">Below is how I got here.</p>
+        <ImageCollage
+          rotate
+          magnetic
+          zoom
+          imageSize={315}
+          images={[
+            {
+              file: eileen_sofa_violin,
+              zIndex: 40,
+              description: 'Eileen on a sofa holding her violin',
+            },
+            {
+              file: studio,
+              zIndex: 30,
+              description: 'Studio in Amsterdam',
+            },
+            {
+              file: eileen_violin_scroll,
+              zIndex: 20,
+              description: 'Eileen looking past the scroll of her violin',
+            },
+          ]}
+        />
+      </>
+    ),
+  },
+  {
     title: 'Early Melodies',
     dates: '1991 — 2004',
     body: (
@@ -27,7 +64,7 @@ export const bio: TimelineItemType[] = [
         <h2>Early Melodies</h2>
         <p>
           <strong>
-            Born in South London in 1986,{' '}
+            Born in South London,{' '}
             <mark className="highlight">I'm a British/Dutch composer</mark>{' '}
             whose musical journey began at the age of five when I started to
             learn the violin with the Suzuki method.
@@ -105,7 +142,7 @@ export const bio: TimelineItemType[] = [
           From acoustic consultancies and risk engineering to research in{' '}
           <mark className="highlight">underwater acoustics</mark> and{' '}
           <mark className="highlight">dolphin echolocation</mark> at the
-          National University of Singapore .
+          National University of Singapore.
         </p>
         <ImageCollage
           rotate
@@ -182,50 +219,21 @@ export const bio: TimelineItemType[] = [
       <>
         <h2>Composing My Path</h2>
         <p>
-          Now <mark className="highlight">based in Amsterdam</mark>, I have left
-          my corporate career behind to fully focus on my passion of creating
+          In 2024 I left my corporate career behind to fully focus on creating
           music.
         </p>
         <p>
-          I am currently honing my skills in scoring for story-telling through
-          an MA (Master of Arts) in Professional Media Composition at ThinkSpace
-          Education, Arts University Bournemouth.
+          Today I divide my time between Amsterdam and the south of France,
+          completing an MA in Professional Media Composition at ThinkSpace
+          Education, Arts University Bournemouth, being in nature and always
+          looking for new things to create.
         </p>
 
-        <p>
-          I am open to new projects and collaborations in film, documentary and
-          games.
-        </p>
-
-        <div className="font-size-1-5 flex gap-1 mt-1 mb-2">
+        <div className="font-size-1-5 flex gap-1 mt-1">
           <Button href="/contact" icon={<MessageSquareShareIcon size={20} />}>
             Get in touch
           </Button>
         </div>
-
-        <ImageCollage
-          rotate
-          magnetic
-          zoom
-          imageSize={315}
-          images={[
-            {
-              file: eileen_kenley,
-              zIndex: 40,
-              description: 'Playing the violin in London',
-            },
-            {
-              file: studio,
-              zIndex: 30,
-              description: 'Studio in Amsterdam',
-            },
-            {
-              file: studio2,
-              zIndex: 20,
-              description: 'Studio in Amsterdam',
-            },
-          ]}
-        />
       </>
     ),
   },

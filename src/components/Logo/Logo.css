@@ -4,6 +4,7 @@
   margin: 0;
   font-weight: 400;
   color: var(--color-white);
+  white-space: nowrap;
 
   .splitting .char:hover {
     opacity: 0.5 !important;

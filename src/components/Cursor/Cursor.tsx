@@ -3,7 +3,15 @@ import gsap from 'gsap';
 
 import './Cursor.css';
 
-type CursorMode = 'default' | 'zoom' | 'close' | 'play' | 'pause' | 'hidden';
+type CursorMode =
+  | 'default'
+  | 'zoom'
+  | 'close'
+  | 'play'
+  | 'pause'
+  | 'prev'
+  | 'next'
+  | 'hidden';
 
 // Height of the native video control bar. Hovering it shows the regular
 // cursor instead of the play/pause icon so the controls stay usable.
@@ -64,13 +72,20 @@ export const Cursor = () => {
       );
 
       const lightboxVideo = target.closest<HTMLVideoElement>(
-        '.video-lightbox-content > video',
+        '.video-lightbox-stage > video',
       );
       hoveredVideoRef.current = lightboxVideo;
       inLightboxContentRef.current = !!videoLightboxContent;
 
+      // Previous / next strips beside the lightbox video.
+      const lightboxNav = target.closest('.video-lightbox-nav');
+
       let newMode: CursorMode = 'default';
-      if (imageLightbox) newMode = 'close';
+      if (lightboxNav) {
+        newMode = lightboxNav.classList.contains('video-lightbox-nav--prev')
+          ? 'prev'
+          : 'next';
+      } else if (imageLightbox) newMode = 'close';
       else if (videoLightbox && !videoLightboxContent) newMode = 'close';
       else if (zoomElement) newMode = 'zoom';
 
@@ -182,7 +197,10 @@ export const Cursor = () => {
         className={`cursor--icon ${
           cursorMode === 'zoom' ? 'cursor--icon-zoom' : ''
         } ${cursorMode === 'close' ? 'cursor--icon-close' : ''} ${
-          cursorMode === 'play' || cursorMode === 'pause'
+          cursorMode === 'play' ||
+          cursorMode === 'pause' ||
+          cursorMode === 'prev' ||
+          cursorMode === 'next'
             ? 'cursor--icon-media'
             : ''
         }`}
@@ -222,26 +240,40 @@ export const Cursor = () => {
             />
           </>
         )}
-        {cursorMode !== 'play' && cursorMode !== 'pause' && (
-          <>
-            <line
-              x1="16"
-              y1="9"
-              x2="16"
-              y2="23"
-              stroke="white"
-              strokeWidth="1.5"
-            />
-            <line
-              x1="9"
-              y1="16"
-              x2="23"
-              y2="16"
-              stroke="white"
-              strokeWidth="1.5"
-            />
-          </>
+        {(cursorMode === 'prev' || cursorMode === 'next') && (
+          <polyline
+            points={
+              cursorMode === 'prev' ? '18 10 12 16 18 22' : '14 10 20 16 14 22'
+            }
+            stroke="white"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         )}
+        {cursorMode !== 'play' &&
+          cursorMode !== 'pause' &&
+          cursorMode !== 'prev' &&
+          cursorMode !== 'next' && (
+            <>
+              <line
+                x1="16"
+                y1="9"
+                x2="16"
+                y2="23"
+                stroke="white"
+                strokeWidth="1.5"
+              />
+              <line
+                x1="9"
+                y1="16"
+                x2="23"
+                y2="16"
+                stroke="white"
+                strokeWidth="1.5"
+              />
+            </>
+          )}
       </svg>
     </div>
   );
