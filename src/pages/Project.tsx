@@ -53,14 +53,6 @@ const Project = () => {
             <dt>Context</dt>
             <dd>{project.context}</dd>
           </div>
-          <div>
-            <dt>Status</dt>
-            <dd>{project.status}</dd>
-          </div>
-          <div>
-            <dt>My role</dt>
-            <dd>{project.role.join(', ')}</dd>
-          </div>
         </dl>
         {project.intro.map((t) => (
           <p key={t}>{t}</p>

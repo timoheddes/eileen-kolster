@@ -55,7 +55,6 @@ const indexed = pages.filter((p) => !p.draft);
 const absolute = (path) => seo.siteUrl + (path === '/' ? '/' : path);
 
 const instagram = 'https://www.instagram.com/eileenkolster/';
-const soundcloud = 'https://soundcloud.com/ai-ling-kolster';
 
 const person = {
   '@type': 'Person',
@@ -67,7 +66,7 @@ const person = {
   description: seo.pages['/'].description,
   homeLocation: { '@type': 'Place', name: 'Amsterdam, Netherlands' },
   knowsAbout: ['Film scoring', 'Documentary music', 'Video game music'],
-  sameAs: [instagram, soundcloud],
+  sameAs: [instagram],
 };
 
 /** schema.org data for a page: who Eileen is, and what a commission is. */
@@ -244,7 +243,6 @@ ${indexed
 ## Elsewhere
 
 - [Instagram](${instagram})
-- [SoundCloud](${soundcloud})
 `,
 );
 

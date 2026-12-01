@@ -142,10 +142,7 @@ export const AdaptiveDemo = () => {
   return (
     <div className="adaptive-demo">
       <h5>Try it yourself</h5>
-      <p>
-        Switch between exploration and combat, and add the intensity layer.
-        Every change waits for the next beat or bar so the music stays in time.
-      </p>
+      <p>Switch between exploration and combat, and add the intensity layer.</p>
 
       <button
         type="button"
@@ -213,17 +210,6 @@ export const AdaptiveDemo = () => {
           ))}
         </ul>
       </div>
-
-      <p>
-        <strong>How it works.</strong> Each state has a <strong>base</strong>{' '}
-        loop and a <strong>vertical layer</strong> that can be added on top. The
-        two run at {adaptiveConfig.timing.bpm} BPM and always stay in sync; only
-        the layer&apos;s volume changes. Moving from exploration to combat, and
-        back again, waits for the next bar, plays its own recorded{' '}
-        <strong>transition</strong> and then starts the new state from its
-        beginning. Each meter shows the base (top bar) and the vertical layer
-        (bottom bar) sounding.
-      </p>
     </div>
   );
 };

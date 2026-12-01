@@ -97,7 +97,7 @@ export const projects: Project[] = [
     scenes: [
       {
         title: 'The Climax',
-        goal: "To build an escalating sense of doom that mirrors the characters' ambiguous nature.",
+        goal: "To build an escalating sense of doom that mirrors the character's ambiguous nature.",
         approach: [
           'I blended metallic vibraphone textures and modulated violins to create a sense of tonal instability.',
           'Tactile found-object sounds - including gas stove clicks and flame ignitions - were integrated into a percussive rhythm to foreshadow the reveal with an industrial edge and visceral dark synths.',
@@ -132,7 +132,7 @@ export const projects: Project[] = [
         title: 'Creative Process',
         goal: 'To capture a sense of creative awe that creates a jarring contrast with the grizzly subject matter of the miniatures.',
         approach: [
-          "I utilized mallet percussion to evoke a sense of childlike wonder, paired with a theremin to create an off-kilter, curious atmosphere that mirrors the artist's unusual craft.",
+          "I utilised mallet percussion to evoke a sense of childlike wonder, paired with a theremin to create an off-kilter, curious atmosphere that mirrors the artist's unusual craft.",
         ],
         video: { src: dieoramaCreativeProcess, posterTime: 26 },
       },
