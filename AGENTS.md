@@ -123,5 +123,4 @@ and `cwebp` for images:
 5. Look at `dist/sitemap.xml`, `dist/llms.txt` and one page's JSON-LD.
 6. Ask a person to check the Vercel preview: the changed pages, the header at
    769 to 1000px, and any draft URL.
-7. Before `main` only: no drafts left (see above), and remove the unused
-   `src/data/tracks.ts` unless it's wanted.
+7. Before `main` only: no drafts left (see above).

@@ -64,7 +64,10 @@ const person = {
   image: seo.siteUrl + seo.image,
   jobTitle: 'Composer',
   description: seo.pages['/'].description,
-  homeLocation: { '@type': 'Place', name: 'Amsterdam, Netherlands' },
+  homeLocation: [
+    { '@type': 'Place', name: 'Amsterdam, Netherlands' },
+    { '@type': 'Place', name: 'South of France' },
+  ],
   knowsAbout: ['Film scoring', 'Documentary music', 'Video game music'],
   sameAs: [instagram],
 };
