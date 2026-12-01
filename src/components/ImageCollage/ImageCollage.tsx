@@ -160,7 +160,7 @@ const ImageCollage = memo(function ImageCollage({
               style={{
                 zIndex: image.zIndex,
               }}
-              key={image.caption}
+              key={image.caption ?? image.file}
             >
               <figure
                 className={`image-border overlay${

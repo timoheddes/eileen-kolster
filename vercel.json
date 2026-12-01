@@ -1,9 +1,9 @@
 {
-  "rewrites": [
-    {
-      "source": "/:path*",
-      "destination": "/index.html"
-    }
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/biography", "destination": "/about", "permanent": true },
+    { "source": "/play", "destination": "/music", "permanent": true },
+    { "source": "/share/:track", "destination": "/music", "permanent": true }
   ],
   "headers": [
     {

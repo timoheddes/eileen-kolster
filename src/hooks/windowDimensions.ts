@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 
 function getWindowDimensions() {
+  // No window during the build-time prerender (src/entry-prerender.tsx).
+  if (typeof window === 'undefined') return { width: 0, height: 0 };
   const { innerWidth: width, innerHeight: height } = window;
   return {
     width,

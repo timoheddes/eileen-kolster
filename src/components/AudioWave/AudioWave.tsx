@@ -6,24 +6,30 @@ import useAudioState from '../../store/audioState';
 import { squiglyWave } from './waveRender';
 import { RippleOutline } from '../Loaders';
 
-import { PlayIcon } from '../../assets/icons/Play';
-import { PauseIcon } from '../../assets/icons/Pause';
-import { SkipForwardIcon } from '../../assets/icons/SkipForward';
-import { SkipBackIcon } from '../../assets/icons/SkipBack';
 import useShareState from '../../store/shareState';
 import type { Track } from '../../types/tracks';
-import { useLocation } from 'wouter';
+import { Link, useLocation } from 'wouter';
+import { getProject } from '../../data/projects';
 
 export const AudioWave = ({
   tracks,
   theme = 'light',
   style,
   options,
+  showMetadata = true,
+  autoAdvance = true,
+  focusOnReady = true,
 }: {
   tracks: Track[];
   theme?: 'light' | 'dark' | 'footer';
   style?: React.CSSProperties;
   options?: Partial<WaveSurferOptions>;
+  /** Show the title, description and project link next to the player. */
+  showMetadata?: boolean;
+  /** Move on to the next track when one finishes. */
+  autoAdvance?: boolean;
+  /** Move keyboard focus to the play button once the track has loaded. */
+  focusOnReady?: boolean;
 }) => {
   const [availableTracks, setAvailableTracks] = useState(tracks);
   const [currentTrack, setCurrentTrack] = useState(0);
@@ -68,6 +74,10 @@ export const AudioWave = ({
 
   const changeTrackRef = useRef(changeTrack);
   changeTrackRef.current = changeTrack;
+  const autoAdvanceRef = useRef(autoAdvance);
+  autoAdvanceRef.current = autoAdvance;
+  const focusOnReadyRef = useRef(focusOnReady);
+  focusOnReadyRef.current = focusOnReady;
 
   useEffect(() => {
     if (!waveformRef.current) return;
@@ -104,6 +114,8 @@ export const AudioWave = ({
       });
       setPlaying(true);
       setActiveAndPlayPause(wavesurfer);
+      // Let other audio on the site (the adaptive demo) stop itself.
+      window.dispatchEvent(new Event('site-audio:play'));
       document.querySelectorAll('video').forEach((video) => video.pause());
     });
     wavesurfer.on('pause', () => {
@@ -111,12 +123,13 @@ export const AudioWave = ({
       setPlaying(false);
     });
     wavesurfer.on('finish', () => {
+      if (!autoAdvanceRef.current) return;
       changeTrackRef.current('next');
       setPlaying(true);
     });
     wavesurfer.on('ready', () => {
       setReady(true);
-      playButton.current?.focus();
+      if (focusOnReadyRef.current) playButton.current?.focus();
     });
 
     return () => {
@@ -137,35 +150,39 @@ export const AudioWave = ({
     options,
   ]);
 
+  const projectSlug = availableTracks[currentTrack]?.projectSlug;
+  const project = projectSlug ? getProject(projectSlug) : undefined;
+
   return availableTracks[currentTrack] ? (
     <>
-      <div className="metadata">
-        <h3 className="font-family-baloo h4 metadata-title">
-          <span className="metadata-title-text">
-            {availableTracks[currentTrack].title}
-          </span>
-        </h3>
-      </div>
+      {showMetadata && (
+        <div className="metadata">
+          <h3 className="font-family-baloo h4 metadata-title">
+            <span className="metadata-title-text">
+              {availableTracks[currentTrack].title}
+            </span>
+          </h3>
+          {availableTracks[currentTrack].description && (
+            <p
+              className="metadata-description"
+              title={availableTracks[currentTrack].description}
+            >
+              {availableTracks[currentTrack].description}
+            </p>
+          )}
+          {project && (
+            <Link
+              href={`/work/${project.slug}`}
+              className="metadata-project-link"
+            >
+              From {project.title}
+            </Link>
+          )}
+        </div>
+      )}
       <div className="player">
         <div className="audio-wave" style={style}>
           <div className={`audio-wave-container theme-${theme}`}>
-            <button
-              className={
-                availableTracks.length === 1 ? 'track-nav--disabled' : ''
-              }
-              onClick={() =>
-                availableTracks.length > 1 && changeTrack('previous')
-              }
-              aria-label="Previous track"
-              aria-disabled={availableTracks.length === 1}
-            >
-              <SkipBackIcon
-                color="white"
-                size={
-                  options?.height ? `${Number(options.height) * 0.5}px` : '50px'
-                }
-              />
-            </button>
             {!ready ? (
               <RippleOutline
                 size={
@@ -174,46 +191,14 @@ export const AudioWave = ({
               />
             ) : (
               <button
+                className="button primary audio-wave-toggle"
                 onClick={() => wavesurferRef.current?.playPause()}
                 ref={playButton}
-                aria-label="Play/Pause"
+                aria-pressed={playing}
               >
-                {!playing ? (
-                  <PlayIcon
-                    color="white"
-                    size={
-                      options?.height
-                        ? `${Number(options.height) * 0.8}px`
-                        : '50px'
-                    }
-                  />
-                ) : (
-                  <PauseIcon
-                    color="white"
-                    size={
-                      options?.height
-                        ? `${Number(options.height) * 0.8}px`
-                        : '50px'
-                    }
-                  />
-                )}
+                {playing ? 'Pause' : 'Play'}
               </button>
             )}
-            <button
-              className={
-                availableTracks.length === 1 ? 'track-nav--disabled' : ''
-              }
-              onClick={() => availableTracks.length > 1 && changeTrack('next')}
-              aria-label="Next track"
-              aria-disabled={availableTracks.length === 1}
-            >
-              <SkipForwardIcon
-                color="white"
-                size={
-                  options?.height ? `${Number(options.height) * 0.5}px` : '50px'
-                }
-              />
-            </button>
             <div
               className={`waveform ${playing ? 'playing' : 'paused'}`}
               style={{

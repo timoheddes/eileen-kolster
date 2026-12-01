@@ -1,0 +1,56 @@
+#not-found {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 var(--space-sm);
+}
+
+.project-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  margin: var(--space-md) 0;
+}
+
+.project-facts dt {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* Values take the same white pill as the .highlight marks elsewhere. */
+.project-facts dd {
+  width: fit-content;
+  margin: 0.25rem 0 0;
+  padding: 1px 0.6rem;
+  border-radius: 1rem;
+  background: white;
+  color: rgba(0, 0, 0, 0.9);
+  font-weight: 500;
+  text-shadow: none;
+}
+
+.project-testimonial {
+  margin: var(--space-md) 0 0;
+  max-width: 700px;
+}
+
+.project-testimonial blockquote {
+  margin: 0;
+  font-style: italic;
+}
+
+.project-testimonial figcaption {
+  margin-top: var(--space-xs);
+}
+
+.project-scene {
+  margin-top: var(--space-md);
+}
+
+.project-draft-note {
+  width: fit-content;
+  margin: 0 0 var(--space-sm);
+  padding: 1px 0.7rem;
+  border: 1px dashed var(--color-hot-pink);
+  border-radius: 1rem;
+  font-size: var(--text-sm);
+}

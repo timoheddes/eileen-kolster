@@ -1,14 +1,21 @@
+/* The heading below the portrait owns the gap, like any other block. */
+#contact .header-image + h2 {
+  margin-top: var(--space-md);
+}
+
 #contact .header-image {
-  margin: 0 0 2em 0;
+  margin: 0;
   width: 100%;
   height: auto;
   max-height: 301px;
   max-width: 400px;
 
+  /* Full-bleed on small screens, past the page gutter. */
   @media (max-width: 768px) {
-    max-width: 104%;
-    width: 104%;
-    margin-left: -2%;
+    max-width: none;
+    /* The extra 4px pushes the image's own border off-screen. */
+    width: calc(100% + 2 * var(--space-sm) + 8px);
+    margin-inline: calc(-1 * (var(--space-sm) + 4px));
   }
 }
 
@@ -18,10 +25,6 @@
   }
   a {
     padding: 1em 0;
-  }
-
-  @media (max-width: 768px) {
-    margin-left: 1em;
   }
 }
 
