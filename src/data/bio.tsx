@@ -27,8 +27,9 @@ export const bio: TimelineItemType[] = [
         <p className="font-size-1-2">
           I&apos;m a composer and multi-instrumentalist writing textured,
           emotionally driven scores that translate the feeling at the heart of a
-          story into sound. Below is how I got here.
+          story into sound.
         </p>
+        <p className="font-size-1-2">Below is how I got here.</p>
         <ImageCollage
           rotate
           magnetic
@@ -41,14 +42,14 @@ export const bio: TimelineItemType[] = [
               description: 'Eileen on a sofa holding her violin',
             },
             {
-              file: eileen_violin_scroll,
+              file: studio,
               zIndex: 30,
-              description: 'Eileen looking past the scroll of her violin',
+              description: 'Studio in Amsterdam',
             },
             {
-              file: studio,
+              file: eileen_violin_scroll,
               zIndex: 20,
-              description: 'Studio in Amsterdam',
+              description: 'Eileen looking past the scroll of her violin',
             },
           ]}
         />
@@ -141,7 +142,7 @@ export const bio: TimelineItemType[] = [
           From acoustic consultancies and risk engineering to research in{' '}
           <mark className="highlight">underwater acoustics</mark> and{' '}
           <mark className="highlight">dolphin echolocation</mark> at the
-          National University of Singapore .
+          National University of Singapore.
         </p>
         <ImageCollage
           rotate
